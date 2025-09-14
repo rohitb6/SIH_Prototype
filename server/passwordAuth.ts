@@ -9,22 +9,39 @@ import type { User } from "@shared/schema";
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions",
-  });
+  const isProduction = process.env.NODE_ENV === 'production';
+  
+  let sessionStore;
+  
+  // Use database session store only if DATABASE_URL is available
+  if (process.env.DATABASE_URL) {
+    try {
+      const pgStore = connectPg(session);
+      sessionStore = new pgStore({
+        conString: process.env.DATABASE_URL,
+        createTableIfMissing: true, // Auto-create sessions table
+        ttl: sessionTtl,
+        tableName: "sessions",
+      });
+      console.log('[SESSION] Using PostgreSQL session store');
+    } catch (error) {
+      console.warn('[SESSION] Failed to initialize PostgreSQL store, falling back to memory store:', error);
+      sessionStore = undefined; // Fall back to MemoryStore
+    }
+  } else {
+    console.log('[SESSION] DATABASE_URL not available, using memory store');
+  }
+  
   return session({
+    name: 'connect.sid',
     secret: process.env.SESSION_SECRET!,
-    store: sessionStore,
+    store: sessionStore, // undefined = MemoryStore fallback
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production', // Secure in production
-      sameSite: 'lax', // CSRF protection
+      secure: isProduction,
+      sameSite: 'lax',
       maxAge: sessionTtl,
     },
   });
@@ -43,7 +60,12 @@ export async function setupAuth(app: Express) {
     },
     async (username: string, password: string, done) => {
       try {
-        const user = await storage.getUserByUsername(username);
+        // Try to find user by username first, then by email
+        let user = await storage.getUserByUsername(username);
+        if (!user) {
+          user = await storage.getUserByEmail(username);
+        }
+
         if (!user) {
           return done(null, false, { message: 'Invalid username or password' });
         }

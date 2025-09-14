@@ -57,6 +57,14 @@ app.use((req, res, next) => {
     throw err;
   });
 
+  // Handle unmatched API routes with proper JSON 404 response
+  // This prevents API routes from falling through to HTML handler
+  app.use('/api/*', (req, res) => {
+    res.status(404).json({ 
+      message: `API route not found: ${req.method} ${req.path}` 
+    });
+  });
+
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
