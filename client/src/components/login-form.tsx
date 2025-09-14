@@ -35,7 +35,8 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
     setIsLoading(true);
 
     try {
-      const response = await apiRequest('POST', '/api/auth/login', formData);
+      const res = await apiRequest('POST', '/api/auth/login', formData);
+      const response = await res.json();
       
       if (response.success) {
         // Invalidate auth cache to trigger refresh
@@ -62,10 +63,11 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
     setIsLoading(true);
     
     try {
-      const response = await apiRequest('POST', '/api/auth/login', {
+      const res = await apiRequest('POST', '/api/auth/login', {
         username,
         password: 'password123'
       });
+      const response = await res.json();
       
       if (response.success) {
         await queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
