@@ -27,22 +27,27 @@ function Router() {
     );
   }
 
-  return (
-    <Switch>
-      {!isAuthenticated ? (
+  if (!isAuthenticated) {
+    return (
+      <Switch>
         <Route path="/" component={Landing} />
-      ) : (
-        <>
-          <Navigation />
-          <Route path="/" component={Home} />
-          <Route path="/collection" component={Collection} />
-          <Route path="/processing" component={Processing} />
-          <Route path="/consumer" component={Consumer} />
-          <Route path="/reports" component={Reports} />
-        </>
-      )}
-      <Route component={NotFound} />
-    </Switch>
+        <Route component={NotFound} />
+      </Switch>
+    );
+  }
+
+  return (
+    <>
+      <Navigation />
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/collection" component={Collection} />
+        <Route path="/processing" component={Processing} />
+        <Route path="/consumer" component={Consumer} />
+        <Route path="/reports" component={Reports} />
+        <Route component={NotFound} />
+      </Switch>
+    </>
   );
 }
 
