@@ -37,10 +37,10 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
       
       if (response.success) {
         // Invalidate auth cache to trigger refresh
-        queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+        await queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
         
-        // Redirect to dashboard
-        window.location.href = '/';
+        // Force a page reload to ensure proper state sync
+        window.location.replace('/');
         
         if (onSuccess) {
           onSuccess();
@@ -65,8 +65,9 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
       });
       
       if (response.success) {
-        queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
-        window.location.href = '/';
+        await queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+        // Force a page reload to ensure proper state sync
+        window.location.replace('/');
         if (onSuccess) {
           onSuccess();
         }
