@@ -5,6 +5,7 @@ import { setupAuth, isAuthenticated, requireRoles } from "./passwordAuth";
 import {
   insertHerbSpeciesSchema,
   insertCollectionEventSchema,
+  frontendCollectionEventSchema,
   insertProcessingEventSchema,
   insertLabTestEventSchema,
   insertManufacturingEventSchema,
@@ -68,7 +69,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/notifications/:id/read', isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      await storage.markNotificationAsRead(id);
+      const userId = req.user.id;
+      await storage.markNotificationAsRead(id, userId);
       res.json({ success: true });
     } catch (error) {
       console.error("Error marking notification as read:", error);
@@ -112,7 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Collection events routes
   app.post('/api/collection', requireRoles(['collector']), async (req: any, res) => {
     try {
-      const eventData = insertCollectionEventSchema.parse(req.body);
+      const eventData = frontendCollectionEventSchema.parse(req.body);
       const userId = req.user.id;
       
       // Validate geofence
@@ -139,8 +141,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Update collection event with blockchain hash
-      await storage.createCollectionEvent({
-        ...collectionEvent,
+      const updatedCollectionEvent = await storage.updateCollectionEvent(collectionEvent.id, {
         blockchainHash,
       });
 
@@ -158,7 +159,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
 
-      res.json({ ...collectionEvent, blockchainHash });
+      res.json(updatedCollectionEvent);
     } catch (error) {
       console.error("Error creating collection event:", error);
       res.status(500).json({ message: "Failed to create collection event" });

@@ -15,7 +15,8 @@ import {
   AlertCircle,
   CheckCircle,
   Info,
-  Clock
+  Clock,
+  HelpCircle
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -97,6 +98,7 @@ export default function Navigation() {
     { href: "/processing", label: "Processing", icon: FlaskConical },
     { href: "/consumer", label: "Consumer Portal", icon: QrCode },
     { href: "/reports", label: "Reports", icon: BarChart3 },
+    { href: "/how-to", label: "How-To Guide", icon: HelpCircle },
   ];
 
   // Helper function to get notification icon based on type

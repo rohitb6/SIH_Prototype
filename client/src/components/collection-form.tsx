@@ -13,24 +13,9 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Camera, Download, Shield } from "lucide-react";
+import { frontendCollectionEventSchema } from "@shared/schema";
 
-const collectionSchema = z.object({
-  speciesId: z.string().min(1, "Please select a herb species"),
-  latitude: z.string().min(1, "GPS latitude is required"),
-  longitude: z.string().min(1, "GPS longitude is required"),
-  altitude: z.string().optional(),
-  gpsAccuracy: z.string().optional(),
-  quantity: z.string().min(1, "Quantity is required").refine((val) => parseFloat(val) > 0, "Quantity must be greater than 0"),
-  qualityGrade: z.enum(["A", "B", "C"], { required_error: "Please select a quality grade" }),
-  collectionNotes: z.string().optional(),
-  environmentalConditions: z.object({
-    temperature: z.string().optional(),
-    humidity: z.string().optional(),
-    weather: z.string().optional(),
-  }).optional(),
-});
-
-type CollectionFormData = z.infer<typeof collectionSchema>;
+type CollectionFormData = z.infer<typeof frontendCollectionEventSchema>;
 
 interface CollectionFormProps {
   herbSpecies: any[];
@@ -47,7 +32,7 @@ export default function CollectionForm({ herbSpecies, currentLocation, onSuccess
   const [photos, setPhotos] = useState<string[]>([]);
 
   const form = useForm<CollectionFormData>({
-    resolver: zodResolver(collectionSchema),
+    resolver: zodResolver(frontendCollectionEventSchema),
     defaultValues: {
       speciesId: "",
       latitude: currentLocation?.latitude.toString() || "",

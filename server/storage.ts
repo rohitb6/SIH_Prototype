@@ -48,6 +48,7 @@ export interface IStorage {
 
   // Collection operations
   createCollectionEvent(event: InsertCollectionEvent): Promise<CollectionEvent>;
+  updateCollectionEvent(id: string, updates: Partial<InsertCollectionEvent>): Promise<CollectionEvent>;
   getCollectionEventsByCollector(collectorId: string): Promise<CollectionEvent[]>;
   getCollectionEventByBatchId(batchId: string): Promise<CollectionEvent | undefined>;
   getRecentCollectionEvents(limit?: number): Promise<CollectionEvent[]>;
@@ -85,7 +86,7 @@ export interface IStorage {
   createNotification(notification: InsertNotification): Promise<Notification>;
   getUserNotifications(userId: string, limit?: number): Promise<Notification[]>;
   getUnreadNotificationCount(userId: string): Promise<number>;
-  markNotificationAsRead(notificationId: string): Promise<void>;
+  markNotificationAsRead(notificationId: string, userId: string): Promise<void>;
   markAllNotificationsAsRead(userId: string): Promise<void>;
 
   // Analytics and reporting
@@ -156,6 +157,15 @@ export class DatabaseStorage implements IStorage {
   async createCollectionEvent(event: InsertCollectionEvent): Promise<CollectionEvent> {
     const [newEvent] = await db.insert(collectionEvents).values(event).returning();
     return newEvent;
+  }
+
+  async updateCollectionEvent(id: string, updates: Partial<InsertCollectionEvent>): Promise<CollectionEvent> {
+    const [updatedEvent] = await db
+      .update(collectionEvents)
+      .set(updates)
+      .where(eq(collectionEvents.id, id))
+      .returning();
+    return updatedEvent;
   }
 
   async getCollectionEventsByCollector(collectorId: string): Promise<CollectionEvent[]> {
@@ -360,11 +370,11 @@ export class DatabaseStorage implements IStorage {
     return count.count;
   }
 
-  async markNotificationAsRead(notificationId: string): Promise<void> {
+  async markNotificationAsRead(notificationId: string, userId: string): Promise<void> {
     await db
       .update(notifications)
       .set({ isRead: true })
-      .where(eq(notifications.id, notificationId));
+      .where(and(eq(notifications.id, notificationId), eq(notifications.userId, userId)));
   }
 
   async markAllNotificationsAsRead(userId: string): Promise<void> {

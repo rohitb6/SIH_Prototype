@@ -11,6 +11,7 @@ import Collection from "@/pages/collection";
 import Processing from "@/pages/processing";
 import Consumer from "@/pages/consumer";
 import Reports from "@/pages/reports";
+import HowTo from "@/pages/how-to";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -45,6 +46,7 @@ function Router() {
         <Route path="/processing" component={Processing} />
         <Route path="/consumer" component={Consumer} />
         <Route path="/reports" component={Reports} />
+        <Route path="/how-to" component={HowTo} />
         <Route component={NotFound} />
       </Switch>
     </>

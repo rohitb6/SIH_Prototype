@@ -213,6 +213,16 @@ export const insertCollectionEventSchema = createInsertSchema(collectionEvents).
   blockchainHash: true,
 });
 
+// Frontend collection schema - excludes server-generated fields
+export const frontendCollectionEventSchema = createInsertSchema(collectionEvents).omit({
+  id: true,
+  timestamp: true,
+  blockchainHash: true,
+  batchId: true,
+  collectorId: true,
+  isWithinGeofence: true,
+});
+
 export const insertProcessingEventSchema = createInsertSchema(processingEvents).omit({
   id: true,
   timestamp: true,
