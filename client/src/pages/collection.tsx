@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -78,9 +78,9 @@ export default function Collection() {
   };
 
   // Initialize GPS on component mount
-  useState(() => {
+  useEffect(() => {
     getCurrentLocation();
-  });
+  }, []);
 
   const getStatusBadge = (collection: any) => {
     if (collection.isWithinGeofence) {
