@@ -5,14 +5,11 @@ const CACHE_NAME = 'ayutrace-v1';
 const OFFLINE_CACHE = 'ayutrace-offline-v1';
 const STATIC_CACHE = 'ayutrace-static-v1';
 
-// Resources to cache for offline functionality
+// Resources to cache for offline functionality (Vite paths)
 const STATIC_RESOURCES = [
   '/',
-  '/index.html',
-  '/manifest.json',
-  '/static/js/bundle.js',
-  '/static/css/main.css',
-  // Add other static assets as needed
+  '/manifest.json'
+  // Note: Vite generates dynamic asset names, so we cache them during runtime
 ];
 
 // API endpoints that support offline fallback
@@ -29,10 +26,22 @@ self.addEventListener('install', (event) => {
   
   event.waitUntil(
     Promise.all([
-      // Cache static resources
-      caches.open(STATIC_CACHE).then((cache) => {
+      // Cache static resources (only those that exist)
+      caches.open(STATIC_CACHE).then(async (cache) => {
         console.log('[SW] Caching static resources');
-        return cache.addAll(STATIC_RESOURCES.filter(url => url !== '/'));
+        try {
+          // Only cache resources that actually exist
+          for (const url of STATIC_RESOURCES) {
+            try {
+              await cache.add(url);
+              console.log('[SW] Cached:', url);
+            } catch (error) {
+              console.log('[SW] Failed to cache (ignoring):', url, error.message);
+            }
+          }
+        } catch (error) {
+          console.log('[SW] Static resource caching completed with some errors:', error.message);
+        }
       }),
       
       // Skip waiting to activate immediately
@@ -83,10 +92,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Handle static resources
-  if (url.pathname.startsWith('/static/') || 
+  // Handle static resources (Vite uses different paths)
+  if (url.pathname.startsWith('/assets/') || 
       url.pathname.startsWith('/uploads/') ||
       url.pathname === '/' ||
+      url.pathname === '/manifest.json' ||
       url.pathname.endsWith('.html') ||
       url.pathname.endsWith('.js') ||
       url.pathname.endsWith('.css') ||
