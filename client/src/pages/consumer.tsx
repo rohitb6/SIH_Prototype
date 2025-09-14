@@ -31,6 +31,7 @@ export default function Consumer() {
 
   const { data: traceabilityData, isLoading, error } = useQuery({
     queryKey: ["/api/traceability", scannedQr],
+    queryFn: () => fetch(`/api/traceability/${scannedQr}`).then(res => res.json()),
     enabled: !!scannedQr,
     retry: false,
   });

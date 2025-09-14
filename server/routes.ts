@@ -124,6 +124,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Processing events routes
+  app.get('/api/processing', isAuthenticated, async (req, res) => {
+    try {
+      const events = await storage.getProcessingEvents();
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching processing events:", error);
+      res.status(500).json({ message: "Failed to fetch processing events" });
+    }
+  });
+
   app.post('/api/processing', requireRoles(['processor']), async (req: any, res) => {
     try {
       const eventData = insertProcessingEventSchema.parse(req.body);

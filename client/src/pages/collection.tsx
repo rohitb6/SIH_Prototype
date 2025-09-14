@@ -236,7 +236,7 @@ export default function Collection() {
                 <CardTitle className="text-lg">Recent Collections</CardTitle>
               </CardHeader>
               <CardContent>
-                {collections && collections.length > 0 ? (
+                {Array.isArray(collections) && collections.length > 0 ? (
                   <div className="space-y-3">
                     {collections.slice(0, 10).map((collection: any) => (
                       <div 
