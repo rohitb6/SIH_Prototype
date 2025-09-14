@@ -6,12 +6,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, Leaf } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useLocation } from "wouter";
 
 interface LoginFormProps {
   onSuccess?: () => void;
 }
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
+  const [, setLocation] = useLocation();
   const [formData, setFormData] = useState({
     username: '',
     password: ''
@@ -39,12 +41,13 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
         // Invalidate auth cache to trigger refresh
         await queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
         
-        // Force a page reload to ensure proper state sync
-        window.location.replace('/');
-        
-        if (onSuccess) {
-          onSuccess();
-        }
+        // Wait a moment for the cache to refresh
+        setTimeout(() => {
+          setLocation('/');
+          if (onSuccess) {
+            onSuccess();
+          }
+        }, 100);
       }
     } catch (error: any) {
       console.error('Login error:', error);
@@ -66,11 +69,13 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
       
       if (response.success) {
         await queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
-        // Force a page reload to ensure proper state sync
-        window.location.replace('/');
-        if (onSuccess) {
-          onSuccess();
-        }
+        // Wait a moment for the cache to refresh
+        setTimeout(() => {
+          setLocation('/');
+          if (onSuccess) {
+            onSuccess();
+          }
+        }, 100);
       }
     } catch (error: any) {
       console.error('Quick login error:', error);
