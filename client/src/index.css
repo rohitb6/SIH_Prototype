@@ -1,0 +1,197 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(222.2 84% 4.9%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(222.2 84% 4.9%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(222.2 84% 4.9%);
+  --primary: hsl(159 69% 38%);
+  --primary-foreground: hsl(0 0% 98%);
+  --secondary: hsl(172 66% 50%);
+  --secondary-foreground: hsl(222.2 84% 4.9%);
+  --muted: hsl(210 40% 96%);
+  --muted-foreground: hsl(215.4 16.3% 46.9%);
+  --accent: hsl(43 96% 56%);
+  --accent-foreground: hsl(222.2 84% 4.9%);
+  --destructive: hsl(0 84% 60%);
+  --destructive-foreground: hsl(0 0% 98%);
+  --border: hsl(214.3 31.8% 91.4%);
+  --input: hsl(214.3 31.8% 91.4%);
+  --ring: hsl(159 69% 38%);
+  --chart-1: hsl(159 69% 38%);
+  --chart-2: hsl(172 66% 50%);
+  --chart-3: hsl(43 96% 56%);
+  --chart-4: hsl(147.1429 78.5047% 41.9608%);
+  --chart-5: hsl(341.4894 75.2000% 50.9804%);
+  --sidebar: hsl(180 6.6667% 97.0588%);
+  --sidebar-foreground: hsl(222.2 84% 4.9%);
+  --sidebar-primary: hsl(159 69% 38%);
+  --sidebar-primary-foreground: hsl(0 0% 98%);
+  --sidebar-accent: hsl(210 40% 96%);
+  --sidebar-accent-foreground: hsl(159 69% 38%);
+  --sidebar-border: hsl(214.3 31.8% 91.4%);
+  --sidebar-ring: hsl(159 69% 38%);
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 0.5rem;
+  --shadow-2xs: 0px 2px 0px 0px hsl(159 69% 38% / 0.00);
+  --shadow-xs: 0px 2px 0px 0px hsl(159 69% 38% / 0.00);
+  --shadow-sm: 0px 2px 0px 0px hsl(159 69% 38% / 0.00), 0px 1px 2px -1px hsl(159 69% 38% / 0.00);
+  --shadow: 0px 2px 0px 0px hsl(159 69% 38% / 0.00), 0px 1px 2px -1px hsl(159 69% 38% / 0.00);
+  --shadow-md: 0px 2px 0px 0px hsl(159 69% 38% / 0.00), 0px 2px 4px -1px hsl(159 69% 38% / 0.00);
+  --shadow-lg: 0px 2px 0px 0px hsl(159 69% 38% / 0.00), 0px 4px 6px -1px hsl(159 69% 38% / 0.00);
+  --shadow-xl: 0px 2px 0px 0px hsl(159 69% 38% / 0.00), 0px 8px 10px -1px hsl(159 69% 38% / 0.00);
+  --shadow-2xl: 0px 2px 0px 0px hsl(159 69% 38% / 0.00);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+.dark {
+  --background: hsl(222.2 84% 4.9%);
+  --foreground: hsl(210 40% 98%);
+  --card: hsl(222.2 84% 4.9%);
+  --card-foreground: hsl(210 40% 98%);
+  --popover: hsl(222.2 84% 4.9%);
+  --popover-foreground: hsl(210 40% 98%);
+  --primary: hsl(159 69% 38%);
+  --primary-foreground: hsl(0 0% 98%);
+  --secondary: hsl(217.2 32.6% 17.5%);
+  --secondary-foreground: hsl(210 40% 98%);
+  --muted: hsl(217.2 32.6% 17.5%);
+  --muted-foreground: hsl(215 20.2% 65.1%);
+  --accent: hsl(43 96% 56%);
+  --accent-foreground: hsl(222.2 84% 4.9%);
+  --destructive: hsl(0 62.8% 30.6%);
+  --destructive-foreground: hsl(210 40% 98%);
+  --border: hsl(217.2 32.6% 17.5%);
+  --input: hsl(217.2 32.6% 17.5%);
+  --ring: hsl(159 69% 38%);
+  --chart-1: hsl(159 69% 38%);
+  --chart-2: hsl(172 66% 50%);
+  --chart-3: hsl(43 96% 56%);
+  --chart-4: hsl(147.1429 78.5047% 41.9608%);
+  --chart-5: hsl(341.4894 75.2000% 50.9804%);
+  --sidebar: hsl(222.2 84% 4.9%);
+  --sidebar-foreground: hsl(210 40% 98%);
+  --sidebar-primary: hsl(159 69% 38%);
+  --sidebar-primary-foreground: hsl(0 0% 98%);
+  --sidebar-accent: hsl(217.2 32.6% 17.5%);
+  --sidebar-accent-foreground: hsl(159 69% 38%);
+  --sidebar-border: hsl(217.2 32.6% 17.5%);
+  --sidebar-ring: hsl(159 69% 38%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  /* Custom status classes */
+  .status-verified { 
+    @apply bg-green-100 text-green-800; 
+  }
+  
+  .status-pending { 
+    @apply bg-yellow-100 text-yellow-800; 
+  }
+  
+  .status-processing { 
+    @apply bg-blue-100 text-blue-800; 
+  }
+  
+  .status-failed { 
+    @apply bg-red-100 text-red-800; 
+  }
+
+  /* Custom animations */
+  .animate-pulse-slow {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /* Mobile optimizations */
+  @media (max-width: 768px) {
+    .mobile-hide { 
+      display: none; 
+    }
+  }
+
+  /* QR Scanner specific styles */
+  .qr-scanner-overlay {
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.1) 25%,
+      rgba(0, 0, 0, 0.1) 75%,
+      transparent 100%
+    );
+  }
+
+  /* Map styles */
+  .map-marker {
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  }
+
+  /* Timeline styles */
+  .timeline-connector {
+    background: linear-gradient(to bottom, var(--border), transparent);
+  }
+
+  /* Blockchain visualization */
+  .blockchain-block {
+    background: linear-gradient(135deg, 
+      hsl(159 69% 38% / 0.1) 0%, 
+      hsl(172 66% 50% / 0.1) 100%
+    );
+    border: 1px solid hsl(159 69% 38% / 0.2);
+  }
+
+  /* Custom scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: hsl(var(--muted));
+    border-radius: 3px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground));
+    border-radius: 3px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary));
+  }
+
+  /* Accessibility improvements */
+  .focus-ring:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Print styles */
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+    
+    .print-break-before {
+      page-break-before: always;
+    }
+    
+    .print-break-after {
+      page-break-after: always;
+    }
+  }
+}
