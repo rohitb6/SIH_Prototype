@@ -124,9 +124,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Processing events routes
-  app.get('/api/processing', isAuthenticated, async (req, res) => {
+  app.get('/api/processing', isAuthenticated, async (req: any, res) => {
     try {
-      const events = await storage.getProcessingEvents();
+      const userId = req.user.id;
+      const user = await storage.getUser(userId);
+      
+      let events;
+      if (user?.role === 'processor') {
+        events = await storage.getProcessingEventsByProcessor(userId);
+      } else {
+        // For other roles, return empty array for now
+        events = [];
+      }
+      
       res.json(events);
     } catch (error) {
       console.error("Error fetching processing events:", error);
@@ -225,7 +235,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create QR code record
       await storage.createQrCode({
         qrCode,
-        batchId: eventData.inputBatches[0], // Primary input batch
+        batchId: eventData.inputBatches?.[0] || '', // Primary input batch
         productBatchId,
         qrType: 'product',
       });

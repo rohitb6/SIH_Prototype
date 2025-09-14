@@ -217,7 +217,7 @@ export default function Collection() {
 
                 {/* Collection Form Component */}
                 <CollectionForm 
-                  herbSpecies={herbSpecies || []}
+                  herbSpecies={Array.isArray(herbSpecies) ? herbSpecies : []}
                   currentLocation={currentLocation}
                   onSuccess={() => {
                     queryClient.invalidateQueries({ queryKey: ["/api/collection"] });
