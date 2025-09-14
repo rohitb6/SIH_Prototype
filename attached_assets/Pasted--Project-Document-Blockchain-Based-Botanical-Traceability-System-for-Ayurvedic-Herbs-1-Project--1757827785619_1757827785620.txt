@@ -1,0 +1,116 @@
+
+ 
+Project Document: Blockchain-Based Botanical Traceability System for Ayurvedic Herbs
+
+1. Project Title
+Blockchain-Based Botanical Traceability System for Ayurvedic Herbs with Geo-Tagging
+
+2. Background
+2.1. Ayurvedic Herbal Supply Chain Challenges
+* The Ayurvedic herbal supply chain in India involves smallholder farmers, wild collectors, and multiple intermediaries.
+* Challenges include inconsistent quality, authenticity issues, unsustainable sourcing, and lack of geographic provenance.
+* Manual record-keeping and fragmented networks lead to risks like mislabeling, adulteration, and over-harvesting.
+* There is a need for a transparent, immutable system to track herbs from collection to final product.
+
+3. Geolocation
+3.1. Botanical Garden Location
+* The botanical garden visited for this project is the State Botanical Garden of Odisha, located in Nandankanan, Bhubaneswar.
+3.2. Geographic Coordinates
+* Latitude: 20.2540° N
+* Longitude: 85.8281° E
+3.3. Usage
+* These coordinates will serve as a reference point for geo-tagging and verifying collection events within the blockchain traceability system.
+
+4. Objective
+* Develop a permissioned blockchain system integrated with geo-tagging technology to ensure end-to-end traceability, quality assurance, and sustainability compliance of Ayurvedic herbs from collection to consumer.
+
+5. Key Features
+5.1. Permissioned Blockchain Network
+* Records every transaction in the supply chain immutably.
+* Nodes represent farmers, collectors, labs, processors, and manufacturers.
+* Smart contracts enforce geo-fencing, seasonal restrictions, and quality validations.
+5.2. Geo-Tagged Data Capture
+* Mobile or IoT devices capture GPS coordinates, timestamp, collector ID, species, and quality metrics at collection.
+* Lab and processing events are recorded with standardized metadata.
+5.3. Smart Labeling & Consumer Portal
+* Unique QR codes generated on-chain for each product batch.
+* Consumers scan QR codes to access full provenance details including maps, lab certificates, and sustainability proofs.
+5.4. Integration & Interoperability
+* RESTful APIs for real-time data access and dashboard integration.
+* Compatibility with existing ERP and quality management systems.
+* Use of FHIR-style metadata models for standardized data exchange.
+5.5. User Interfaces & Reporting
+* Mobile DApp optimized for low bandwidth and offline use with SMS sync.
+* Web dashboard for stakeholders to monitor and generate compliance reports.
+* Automated environmental and sustainability reporting.
+
+6. System Architecture Overview
+6.1. Data Input Layer
+* GPS-enabled mobile app or IoT devices for data capture at collection points.
+* Manual or sensor-based input for lab and processing data.
+6.2. Blockchain Layer
+* Permissioned ledger (e.g., Hyperledger Fabric) storing all supply chain events.
+* Smart contracts for validation and compliance enforcement.
+6.3. Application Layer
+* Web/mobile portals for consumers and stakeholders.
+* QR code generation and scanning functionality.
+6.4. Integration Layer
+* APIs for external system connectivity and data exchange.
+
+7. Workflow
+7.1. Collection Event
+* Collector records geo-tagged data (location, time, species, quality).
+* Data sent to blockchain network and validated by smart contracts.
+7.2. Processing & Testing
+* Processing steps and lab tests recorded with metadata.
+* Smart contracts verify compliance with quality and sustainability standards.
+7.3. Product Formulation & Labeling
+* Final product batch created with unique QR code linked to blockchain record.
+7.4. Consumer Interaction
+* Consumers scan QR code to view full provenance and certification details.
+7.5. Reporting & Analytics
+* Stakeholders access dashboards and reports for decision-making and compliance.
+
+8. Technologies to Use
+8.1. Blockchain Platform
+* Hyperledger Fabric or Corda
+8.2. Mobile App
+* React Native or Flutter for cross-platform support
+8.3. Backend
+* Node.js/Express with RESTful APIs
+8.4. Database
+* CouchDB or LevelDB (for blockchain state database)
+8.5. Geo-Tagging
+* GPS APIs integrated into mobile app
+8.6. QR Code
+* On-chain QR code generation libraries
+8.7. IoT Integration
+* Optional sensor data capture modules
+8.8. Frontend
+* React.js or Angular for web portal
+
+9. Expected Deliverables
+* Proof-of-concept blockchain network with nodes for all stakeholders
+* Mobile DApp for geo-tagged data capture and offline support
+* Web portal for consumer QR code scanning and provenance display
+* Smart contracts enforcing sustainability and quality rules
+* API endpoints for integration with external systems
+* Pilot demonstration with one Ayurvedic herb species (e.g., Ashwagandha)
+* Documentation and user manuals
+
+10. Benefits
+* Ensures authenticity and quality of Ayurvedic herbs
+* Promotes sustainable and ethical sourcing practices
+* Builds consumer trust through transparency
+* Facilitates regulatory compliance and export certification
+* Enables rapid recall and quality issue management
+* Supports biodiversity conservation efforts
+
+11. Next Steps
+* Define detailed functional and technical requirements
+* Design system architecture and data models
+* Develop blockchain network and smart contracts
+* Build mobile and web applications
+* Conduct pilot testing with selected herb and stakeholders
+* Collect feedback and optimize system
+* Plan for scale-up and integration with broader supply chains
