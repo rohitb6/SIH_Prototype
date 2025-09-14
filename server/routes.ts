@@ -10,6 +10,7 @@ import {
   insertManufacturingEventSchema,
   insertQrCodeSchema,
   insertConsumerScanSchema,
+  insertNotificationSchema,
 } from "@shared/schema";
 import { z } from "zod";
 import { createBlockchainRecord, generateQrCode, validateGeofence } from "./lib/blockchain";
@@ -37,6 +38,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching dashboard stats:", error);
       res.status(500).json({ message: "Failed to fetch dashboard stats" });
+    }
+  });
+
+  // Notification routes
+  app.get('/api/notifications', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const notifications = await storage.getUserNotifications(userId, limit);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  app.get('/api/notifications/count', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const count = await storage.getUnreadNotificationCount(userId);
+      res.json({ count });
+    } catch (error) {
+      console.error("Error fetching notification count:", error);
+      res.status(500).json({ message: "Failed to fetch notification count" });
+    }
+  });
+
+  app.post('/api/notifications/:id/read', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.markNotificationAsRead(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  app.post('/api/notifications/read-all', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      await storage.markAllNotificationsAsRead(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ message: "Failed to mark all notifications as read" });
     }
   });
 
@@ -95,6 +142,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.createCollectionEvent({
         ...collectionEvent,
         blockchainHash,
+      });
+
+      // Create notification for successful collection
+      await storage.createNotification({
+        userId,
+        type: 'collection',
+        title: 'Collection Recorded',
+        message: `Collection batch ${batchId} has been successfully recorded and added to the blockchain.`,
+        data: {
+          batchId,
+          eventId: collectionEvent.id,
+          blockchainHash,
+          isWithinGeofence,
+        },
       });
 
       res.json({ ...collectionEvent, blockchainHash });
@@ -161,6 +222,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         payload: processingEvent,
       });
 
+      // Create notification for successful processing
+      await storage.createNotification({
+        userId,
+        type: 'processing',
+        title: 'Processing Completed',
+        message: `Processing event for batch ${eventData.batchId} has been completed and recorded to blockchain.`,
+        data: {
+          batchId: eventData.batchId,
+          eventId: processingEvent.id,
+          processType: eventData.processType,
+          blockchainHash,
+        },
+      });
+
       res.json({ ...processingEvent, blockchainHash });
     } catch (error) {
       console.error("Error creating processing event:", error);
@@ -195,6 +270,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         eventType: 'testing',
         eventId: labTestEvent.id,
         payload: labTestEvent,
+      });
+
+      // Create notification for lab test completion
+      await storage.createNotification({
+        userId,
+        type: 'testing',
+        title: 'Lab Test Completed',
+        message: `Lab test for batch ${eventData.batchId} completed with status: ${eventData.complianceStatus}.`,
+        data: {
+          batchId: eventData.batchId,
+          eventId: labTestEvent.id,
+          testType: eventData.testType,
+          complianceStatus: eventData.complianceStatus,
+          blockchainHash,
+        },
       });
 
       res.json({ ...labTestEvent, blockchainHash });
@@ -247,6 +337,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         payload: manufacturingEvent,
       });
 
+      // Create notification for successful manufacturing
+      await storage.createNotification({
+        userId,
+        type: 'manufacturing',
+        title: 'Product Manufactured',
+        message: `Product ${eventData.productName} (${productBatchId}) has been manufactured and QR code generated.`,
+        data: {
+          productBatchId,
+          productName: eventData.productName,
+          eventId: manufacturingEvent.id,
+          qrCode,
+          blockchainHash,
+        },
+      });
+
       res.json({ ...manufacturingEvent, blockchainHash });
     } catch (error) {
       console.error("Error creating manufacturing event:", error);
@@ -269,6 +374,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Increment scan count
       await storage.incrementQrScanCount(qrCode);
+
+      // Get QR code data to find associated batch and notify stakeholders
+      const qrData = await storage.getQrCodeData(qrCode);
+      if (qrData && qrData.productBatchId) {
+        // Find manufacturing event to get manufacturer ID for notification
+        const manufacturingEvent = await storage.getManufacturingEventById(qrData.productBatchId);
+        if (manufacturingEvent) {
+          // Create notification for manufacturer about QR scan
+          await storage.createNotification({
+            userId: manufacturingEvent.manufacturerId,
+            type: 'qr_scan',
+            title: 'Product QR Code Scanned',
+            message: `Your product QR code has been scanned by a consumer. Total scans: ${qrData.scanCount + 1}`,
+            data: {
+              qrCode,
+              productBatchId: qrData.productBatchId,
+              scanCount: qrData.scanCount + 1,
+              consumerIp: req.ip,
+            },
+          });
+        }
+      }
 
       // Get complete traceability data
       const traceabilityData = await storage.getTraceabilityData(qrCode);

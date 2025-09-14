@@ -8,6 +8,7 @@ import {
   blockchainTransactions,
   qrCodes,
   consumerScans,
+  notifications,
   type User,
   type UpsertUser,
   type HerbSpecies,
@@ -26,6 +27,8 @@ import {
   type InsertQrCode,
   type ConsumerScan,
   type InsertConsumerScan,
+  type Notification,
+  type InsertNotification,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, lte, like, sql } from "drizzle-orm";
@@ -77,6 +80,13 @@ export interface IStorage {
   // Consumer operations
   recordConsumerScan(scan: InsertConsumerScan): Promise<ConsumerScan>;
   getTraceabilityData(qrCode: string): Promise<any>;
+
+  // Notification operations
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getUserNotifications(userId: string, limit?: number): Promise<Notification[]>;
+  getUnreadNotificationCount(userId: string): Promise<number>;
+  markNotificationAsRead(notificationId: string): Promise<void>;
+  markAllNotificationsAsRead(userId: string): Promise<void>;
 
   // Analytics and reporting
   getDashboardStats(): Promise<any>;
@@ -325,6 +335,43 @@ export class DatabaseStorage implements IStorage {
       manufacturingEvent,
       herbSpecies,
     };
+  }
+
+  // Notification operations
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db.insert(notifications).values(notification).returning();
+    return newNotification;
+  }
+
+  async getUserNotifications(userId: string, limit = 20): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt))
+      .limit(limit);
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    const [count] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+    return count.count;
+  }
+
+  async markNotificationAsRead(notificationId: string): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, notificationId));
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
   }
 
   // Analytics and reporting

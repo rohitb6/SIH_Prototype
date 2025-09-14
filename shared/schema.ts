@@ -158,6 +158,18 @@ export const consumerScans = pgTable("consumer_scans", {
   timestamp: timestamp("timestamp").defaultNow(),
 });
 
+// Notifications - system notifications for users
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  type: varchar("type").notNull(), // collection, processing, testing, manufacturing, qr_scan, blockchain
+  title: varchar("title").notNull(),
+  message: text("message").notNull(),
+  data: jsonb("data"), // additional notification data
+  isRead: boolean("is_read").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Export types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -185,6 +197,9 @@ export type QrCode = typeof qrCodes.$inferSelect;
 
 export type InsertConsumerScan = typeof consumerScans.$inferInsert;
 export type ConsumerScan = typeof consumerScans.$inferSelect;
+
+export type InsertNotification = typeof notifications.$inferInsert;
+export type Notification = typeof notifications.$inferSelect;
 
 // Insert schemas
 export const insertHerbSpeciesSchema = createInsertSchema(herbSpecies).omit({
@@ -226,6 +241,11 @@ export const insertQrCodeSchema = createInsertSchema(qrCodes).omit({
 export const insertConsumerScanSchema = createInsertSchema(consumerScans).omit({
   id: true,
   timestamp: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
 });
 
 // Dashboard stats types
