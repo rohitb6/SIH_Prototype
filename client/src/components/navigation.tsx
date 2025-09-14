@@ -24,14 +24,14 @@ export default function Navigation() {
   const handleLogout = async () => {
     try {
       await apiRequest('POST', '/api/auth/logout', {});
-      // Clear auth cache and redirect to landing page
+      // Clear auth cache and redirect to home page
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
-      window.location.href = "/landing";
+      window.location.href = "/";
     } catch (error) {
       console.error('Logout error:', error);
       // Even if logout API fails, clear cache and redirect
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
-      window.location.href = "/landing";
+      window.location.href = "/";
     }
   };
 
