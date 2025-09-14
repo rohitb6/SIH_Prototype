@@ -16,7 +16,14 @@ import {
   CheckCircle,
   Info,
   Clock,
-  HelpCircle
+  HelpCircle,
+  Wifi,
+  WifiOff,
+  RefreshCw,
+  Upload,
+  Download,
+  Cloud,
+  CloudOff
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -24,6 +31,9 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useOfflineSync } from "@/hooks/useOfflineSync";
 import type { Notification } from "@shared/schema";
 
 export default function Navigation() {
@@ -31,7 +41,27 @@ export default function Navigation() {
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [isSyncDropdownOpen, setIsSyncDropdownOpen] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
+  const syncDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Offline sync functionality
+  const {
+    isOnline,
+    syncStatus,
+    syncProgress,
+    pendingCount,
+    lastSyncTime,
+    hasError,
+    errorMessage,
+    manualSync,
+    isSyncing,
+    canSync,
+    hasPendingData
+  } = useOfflineSync({
+    autoSync: true,
+    enableNotifications: true
+  });
 
   // Fetch notifications
   const { data: notifications = [], refetch: refetchNotifications } = useQuery({
@@ -67,11 +97,14 @@ export default function Navigation() {
     },
   });
 
-  // Close notification dropdown when clicking outside
+  // Close dropdowns when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
         setIsNotificationOpen(false);
+      }
+      if (syncDropdownRef.current && !syncDropdownRef.current.contains(event.target as Node)) {
+        setIsSyncDropdownOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -170,6 +203,151 @@ export default function Navigation() {
 
           {/* User Menu */}
           <div className="flex items-center space-x-4">
+            {/* Sync Status and Controls */}
+            <TooltipProvider>
+              <div className="relative" ref={syncDropdownRef}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={cn(
+                        "p-2 relative transition-colors",
+                        isOnline 
+                          ? "text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300" 
+                          : "text-orange-500 hover:text-orange-600 dark:text-orange-400"
+                      )}
+                      onClick={() => setIsSyncDropdownOpen(!isSyncDropdownOpen)}
+                      data-testid="button-sync-status"
+                    >
+                      {isOnline ? (
+                        isSyncing ? (
+                          <RefreshCw className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Cloud className="w-4 h-4" />
+                        )
+                      ) : (
+                        <CloudOff className="w-4 h-4" />
+                      )}
+                      {hasPendingData && (
+                        <Badge 
+                          variant={isOnline ? "secondary" : "destructive"}
+                          className="absolute -top-1 -right-1 h-5 w-5 text-xs p-0 flex items-center justify-center"
+                          data-testid="badge-pending-count"
+                        >
+                          {pendingCount > 99 ? '99+' : pendingCount}
+                        </Badge>
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{isOnline ? 'Online' : 'Offline'}</p>
+                    {hasPendingData && <p>{pendingCount} pending items</p>}
+                  </TooltipContent>
+                </Tooltip>
+
+                {/* Sync Status Dropdown */}
+                {isSyncDropdownOpen && (
+                  <Card className="absolute right-0 mt-2 w-80 shadow-lg border z-50">
+                    <CardContent className="p-4">
+                      {/* Status Header */}
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          {isOnline ? (
+                            <Wifi className="w-4 h-4 text-green-500" />
+                          ) : (
+                            <WifiOff className="w-4 h-4 text-orange-500" />
+                          )}
+                          <span className="font-semibold text-sm">
+                            {isOnline ? 'Online' : 'Working Offline'}
+                          </span>
+                        </div>
+                        {isOnline && canSync && hasPendingData && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={manualSync}
+                            disabled={isSyncing}
+                            className="h-6 px-2 text-xs"
+                            data-testid="button-manual-sync"
+                          >
+                            {isSyncing ? (
+                              <RefreshCw className="w-3 h-3 animate-spin mr-1" />
+                            ) : (
+                              <Upload className="w-3 h-3 mr-1" />
+                            )}
+                            Sync Now
+                          </Button>
+                        )}
+                      </div>
+
+                      {/* Sync Progress */}
+                      {isSyncing && (
+                        <div className="mb-3">
+                          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                            <span>Syncing data...</span>
+                            <span>{syncProgress.completed}/{syncProgress.total}</span>
+                          </div>
+                          <Progress 
+                            value={syncProgress.total > 0 ? (syncProgress.completed / syncProgress.total) * 100 : 0} 
+                            className="h-2"
+                            data-testid="progress-sync"
+                          />
+                          {syncProgress.current && (
+                            <p className="text-xs text-muted-foreground mt-1 truncate">
+                              {syncProgress.current}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Pending Items Count */}
+                      <div className="space-y-2">
+                        {hasPendingData ? (
+                          <>
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="text-muted-foreground">Pending Items:</span>
+                              <span className="font-medium" data-testid="text-pending-count">
+                                {pendingCount}
+                              </span>
+                            </div>
+                            {!isOnline && (
+                              <p className="text-xs text-orange-600 dark:text-orange-400">
+                                Items will sync automatically when connection returns
+                              </p>
+                            )}
+                          </>
+                        ) : (
+                          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                            <CheckCircle className="w-4 h-4 text-green-500" />
+                            <span>All data synced</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Error State */}
+                      {hasError && errorMessage && (
+                        <div className="mt-3 p-2 bg-destructive/10 border border-destructive/20 rounded text-xs">
+                          <div className="flex items-center space-x-1 text-destructive mb-1">
+                            <AlertCircle className="w-3 h-3" />
+                            <span className="font-medium">Sync Error</span>
+                          </div>
+                          <p className="text-muted-foreground">{errorMessage}</p>
+                        </div>
+                      )}
+
+                      {/* Last Sync Time */}
+                      {lastSyncTime && (
+                        <div className="mt-3 pt-2 border-t border-border text-xs text-muted-foreground">
+                          Last sync: {lastSyncTime.toLocaleTimeString()}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            </TooltipProvider>
+
             <div className="relative" ref={notificationRef}>
               <Button
                 variant="ghost"
