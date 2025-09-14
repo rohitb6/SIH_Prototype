@@ -296,15 +296,15 @@ export default function Home() {
                     <div className="grid grid-cols-3 gap-2 text-center">
                       <div>
                         <p className="text-xs text-muted-foreground">Grade A</p>
-                        <p className="text-sm font-medium text-green-600">{complianceMetrics.qualityDistribution.gradeA}%</p>
+                        <p className="text-sm font-medium text-green-600">{complianceMetrics.qualityDistribution.A}%</p>
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Grade B</p>
-                        <p className="text-sm font-medium text-blue-600">{complianceMetrics.qualityDistribution.gradeB}%</p>
+                        <p className="text-sm font-medium text-blue-600">{complianceMetrics.qualityDistribution.B}%</p>
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Grade C</p>
-                        <p className="text-sm font-medium text-yellow-600">{complianceMetrics.qualityDistribution.gradeC}%</p>
+                        <p className="text-sm font-medium text-yellow-600">{complianceMetrics.qualityDistribution.C}%</p>
                       </div>
                     </div>
                   </div>
