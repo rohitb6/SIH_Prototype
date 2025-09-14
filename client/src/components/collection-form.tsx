@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -12,7 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { Camera, Download, Shield } from "lucide-react";
+import { Camera, Download, Shield, X, Upload } from "lucide-react";
 import { frontendCollectionEventSchema } from "@shared/schema";
 
 type CollectionFormData = z.infer<typeof frontendCollectionEventSchema>;
@@ -30,6 +30,8 @@ interface CollectionFormProps {
 export default function CollectionForm({ herbSpecies, currentLocation, onSuccess }: CollectionFormProps) {
   const { toast } = useToast();
   const [photos, setPhotos] = useState<string[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<CollectionFormData>({
     resolver: zodResolver(frontendCollectionEventSchema),
@@ -58,6 +60,100 @@ export default function CollectionForm({ herbSpecies, currentLocation, onSuccess
       form.setValue("gpsAccuracy", currentLocation.accuracy.toString());
     }
   }, [currentLocation, form]);
+
+  // Image compression helper
+  const compressImage = (file: File, maxWidth: number = 1200, quality: number = 0.8): Promise<Blob> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d')!;
+      const img = new Image();
+      
+      img.onload = () => {
+        // Calculate new dimensions
+        let { width, height } = img;
+        if (width > maxWidth) {
+          height = (height * maxWidth) / width;
+          width = maxWidth;
+        }
+        
+        canvas.width = width;
+        canvas.height = height;
+        
+        // Draw and compress
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(resolve, 'image/jpeg', quality);
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
+  // Handle photo upload
+  const handlePhotoUpload = async (files: FileList) => {
+    if (!files.length) return;
+
+    setIsUploading(true);
+    
+    try {
+      const formData = new FormData();
+      const maxPhotos = 10 - photos.length;
+      const filesToUpload = Array.from(files).slice(0, maxPhotos);
+
+      for (const file of filesToUpload) {
+        if (file.size > 5 * 1024 * 1024) {
+          // Compress large images
+          const compressedBlob = await compressImage(file);
+          const compressedFile = new File([compressedBlob!], file.name, { type: 'image/jpeg' });
+          formData.append('photos', compressedFile);
+        } else {
+          formData.append('photos', file);
+        }
+      }
+
+      const response = await fetch('/api/upload/photos', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      const result = await response.json();
+      setPhotos(prev => [...prev, ...result.photos]);
+      
+      toast({
+        title: "Photos Uploaded",
+        description: `${result.count} photo(s) uploaded successfully.`,
+      });
+    } catch (error) {
+      console.error('Photo upload error:', error);
+      toast({
+        title: "Upload Failed",
+        description: "Failed to upload photos. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  // Remove photo
+  const removePhoto = (index: number) => {
+    setPhotos(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // Handle file input change
+  const handleFileInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (files) {
+      handlePhotoUpload(files);
+    }
+  };
 
   const createCollectionMutation = useMutation({
     mutationFn: async (data: CollectionFormData) => {
@@ -328,6 +424,71 @@ export default function CollectionForm({ herbSpecies, currentLocation, onSuccess
           )}
         />
 
+        {/* Photo Upload Section */}
+        <div className="space-y-4">
+          <Label>Photos <span className="text-muted-foreground">(Optional - up to 10 photos)</span></Label>
+          
+          {/* Hidden file input */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            multiple
+            onChange={handleFileInputChange}
+            className="hidden"
+            data-testid="input-photo-upload"
+          />
+          
+          {/* Upload button */}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading || photos.length >= 10}
+            data-testid="button-add-photos"
+            className="w-full"
+          >
+            {isUploading ? (
+              <>
+                <Upload className="w-4 h-4 mr-2 animate-spin" />
+                Uploading...
+              </>
+            ) : (
+              <>
+                <Camera className="w-4 h-4 mr-2" />
+                Take/Upload Photos ({photos.length}/10)
+              </>
+            )}
+          </Button>
+
+          {/* Photo Preview Grid */}
+          {photos.length > 0 && (
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {photos.map((photo, index) => (
+                <div key={index} className="relative group">
+                  <img
+                    src={photo}
+                    alt={`Collection photo ${index + 1}`}
+                    className="w-full h-32 object-cover rounded-lg border border-border"
+                    data-testid={`img-photo-${index}`}
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => removePhoto(index)}
+                    className="absolute top-2 right-2 h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                    data-testid={`button-remove-photo-${index}`}
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         <div className="flex items-center space-x-4 pt-4">
           <Button 
             type="submit" 
@@ -336,15 +497,6 @@ export default function CollectionForm({ herbSpecies, currentLocation, onSuccess
           >
             <Shield className="w-4 h-4 mr-2" />
             {createCollectionMutation.isPending ? "Recording..." : "Record to Blockchain"}
-          </Button>
-          
-          <Button 
-            type="button" 
-            variant="outline"
-            data-testid="button-add-photos"
-          >
-            <Camera className="w-4 h-4 mr-2" />
-            Add Photos
           </Button>
           
           <Button 

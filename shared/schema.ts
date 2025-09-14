@@ -221,6 +221,9 @@ export const frontendCollectionEventSchema = createInsertSchema(collectionEvents
   batchId: true,
   collectorId: true,
   isWithinGeofence: true,
+}).extend({
+  // Explicitly ensure photos field is validated as array of strings
+  photos: z.array(z.string()).optional().default([]),
 });
 
 export const insertProcessingEventSchema = createInsertSchema(processingEvents).omit({

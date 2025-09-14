@@ -15,6 +15,44 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { createBlockchainRecord, generateQrCode, validateGeofence } from "./lib/blockchain";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+
+// Configure multer for photo uploads
+const photoStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    const uploadPath = path.join(process.cwd(), 'public', 'uploads', 'collections');
+    // Ensure directory exists
+    if (!fs.existsSync(uploadPath)) {
+      fs.mkdirSync(uploadPath, { recursive: true });
+    }
+    cb(null, uploadPath);
+  },
+  filename: function (req, file, cb) {
+    // Generate unique filename with timestamp and random string
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    // Use .jpg for compressed JPEG files, otherwise use original extension
+    const ext = file.mimetype === 'image/jpeg' ? '.jpg' : path.extname(file.originalname);
+    cb(null, `collection-${uniqueSuffix}${ext}`);
+  }
+});
+
+const photoUpload = multer({
+  storage: photoStorage,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+    files: 10 // Max 10 files per upload
+  },
+  fileFilter: function (req, file, cb) {
+    // Accept only image files
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed!'));
+    }
+  }
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -86,6 +124,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error marking all notifications as read:", error);
       res.status(500).json({ message: "Failed to mark all notifications as read" });
+    }
+  });
+
+  // Photo upload route - restricted to collectors only
+  app.post('/api/upload/photos', requireRoles(['collector']), photoUpload.array('photos', 10), async (req: any, res) => {
+    try {
+      if (!req.files || req.files.length === 0) {
+        return res.status(400).json({ message: "No photos uploaded" });
+      }
+
+      const photoUrls = req.files.map((file: any) => {
+        // Return relative URL from public directory
+        return `/uploads/collections/${file.filename}`;
+      });
+
+      res.json({ 
+        message: "Photos uploaded successfully", 
+        photos: photoUrls,
+        count: photoUrls.length
+      });
+    } catch (error) {
+      console.error("Error uploading photos:", error);
+      res.status(500).json({ message: "Failed to upload photos" });
     }
   });
 
