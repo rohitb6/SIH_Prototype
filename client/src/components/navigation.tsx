@@ -14,14 +14,25 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function Navigation() {
   const { user } = useAuth();
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const handleLogout = () => {
-    window.location.href = "/api/logout";
+  const handleLogout = async () => {
+    try {
+      await apiRequest('POST', '/api/auth/logout', {});
+      // Clear auth cache and redirect to landing page
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      window.location.href = "/landing";
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Even if logout API fails, clear cache and redirect
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      window.location.href = "/landing";
+    }
   };
 
   const navItems = [

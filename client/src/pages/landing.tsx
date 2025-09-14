@@ -1,11 +1,19 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Leaf, Shield, MapPin, QrCode, Users, BarChart3 } from "lucide-react";
+import LoginForm from "@/components/login-form";
 
 export default function Landing() {
+  const [showLogin, setShowLogin] = useState(false);
+
   const handleLogin = () => {
-    window.location.href = "/api/login";
+    setShowLogin(true);
   };
+
+  if (showLogin) {
+    return <LoginForm onSuccess={() => setShowLogin(false)} />;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">

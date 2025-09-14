@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated, requireRoles } from "./passwordAuth";
 import {
   insertHerbSpeciesSchema,
   insertCollectionEventSchema,
@@ -21,9 +21,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      // With new password auth, user is directly available in req.user
+      res.json(req.user);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -64,10 +63,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Collection events routes
-  app.post('/api/collection', isAuthenticated, async (req: any, res) => {
+  app.post('/api/collection', requireRoles(['collector']), async (req: any, res) => {
     try {
       const eventData = insertCollectionEventSchema.parse(req.body);
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       // Validate geofence
       const isWithinGeofence = validateGeofence(
@@ -107,7 +106,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/collection', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       let collections;
@@ -125,10 +124,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Processing events routes
-  app.post('/api/processing', isAuthenticated, async (req: any, res) => {
+  app.post('/api/processing', requireRoles(['processor']), async (req: any, res) => {
     try {
       const eventData = insertProcessingEventSchema.parse(req.body);
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       const processingEvent = await storage.createProcessingEvent({
         ...eventData,
@@ -161,10 +160,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Lab test events routes
-  app.post('/api/lab-tests', isAuthenticated, async (req: any, res) => {
+  app.post('/api/lab-tests', requireRoles(['lab_technician']), async (req: any, res) => {
     try {
       const eventData = insertLabTestEventSchema.parse(req.body);
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       const labTestEvent = await storage.createLabTestEvent({
         ...eventData,
@@ -197,10 +196,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Manufacturing events routes
-  app.post('/api/manufacturing', isAuthenticated, async (req: any, res) => {
+  app.post('/api/manufacturing', requireRoles(['manufacturer']), async (req: any, res) => {
     try {
       const eventData = insertManufacturingEventSchema.parse(req.body);
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       // Generate product batch ID and QR code
       const productBatchId = `PRD-${Date.now()}-${Math.random().toString(36).substring(7).toUpperCase()}`;
