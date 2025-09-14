@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import type { DashboardStats, ComplianceMetrics, CollectionEvent } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,15 +19,15 @@ import { Link } from "wouter";
 export default function Home() {
   const { user } = useAuth();
 
-  const { data: stats, isLoading } = useQuery({
+  const { data: stats, isLoading } = useQuery<DashboardStats>({
     queryKey: ["/api/dashboard/stats"],
   });
 
-  const { data: complianceMetrics } = useQuery({
+  const { data: complianceMetrics } = useQuery<ComplianceMetrics>({
     queryKey: ["/api/compliance/metrics"],
   });
 
-  const { data: recentCollections } = useQuery({
+  const { data: recentCollections } = useQuery<CollectionEvent[]>({
     queryKey: ["/api/collection"],
   });
 

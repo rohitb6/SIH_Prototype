@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import type { DashboardStats, ComplianceMetrics, CollectionEvent } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,15 +27,15 @@ export default function Reports() {
   const [timeRange, setTimeRange] = useState("month");
   const [reportType, setReportType] = useState("overview");
 
-  const { data: dashboardStats, isLoading: statsLoading } = useQuery({
+  const { data: dashboardStats, isLoading: statsLoading } = useQuery<DashboardStats>({
     queryKey: ["/api/dashboard/stats"],
   });
 
-  const { data: complianceMetrics, isLoading: complianceLoading } = useQuery({
+  const { data: complianceMetrics, isLoading: complianceLoading } = useQuery<ComplianceMetrics>({
     queryKey: ["/api/compliance/metrics"],
   });
 
-  const { data: recentCollections } = useQuery({
+  const { data: recentCollections } = useQuery<CollectionEvent[]>({
     queryKey: ["/api/collection"],
   });
 

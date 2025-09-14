@@ -225,3 +225,29 @@ export const insertConsumerScanSchema = createInsertSchema(consumerScans).omit({
   id: true,
   timestamp: true,
 });
+
+// Dashboard stats types
+export interface DashboardStats {
+  totalCollections: number;
+  activeBatches: number;
+  qrScansToday: number;
+  complianceRate: number; // Changed to number only for safer calculations
+}
+
+// Compliance metrics types
+export interface ComplianceMetrics {
+  geoCompliance: {
+    rate: number;
+    compliant: number;
+    total: number;
+  };
+  qualityDistribution: {
+    A: number;
+    B: number;
+    C: number;
+  };
+  blockchain?: {
+    totalTransactions: number;
+    validTransactions: number;
+  };
+}
