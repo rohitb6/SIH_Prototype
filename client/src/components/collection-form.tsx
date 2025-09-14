@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -66,13 +66,13 @@ export default function CollectionForm({ herbSpecies, currentLocation, onSuccess
   });
 
   // Update form when location changes
-  useState(() => {
+  useEffect(() => {
     if (currentLocation) {
       form.setValue("latitude", currentLocation.latitude.toString());
       form.setValue("longitude", currentLocation.longitude.toString());
       form.setValue("gpsAccuracy", currentLocation.accuracy.toString());
     }
-  });
+  }, [currentLocation, form]);
 
   const createCollectionMutation = useMutation({
     mutationFn: async (data: CollectionFormData) => {
