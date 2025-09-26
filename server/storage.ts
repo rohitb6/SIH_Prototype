@@ -39,7 +39,7 @@ export interface IStorage {
   upsertUser(user: UpsertUser): Promise<User>;
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User>;
+  createUser(user: Omit<User, "id" | "createdAt" | "updatedAt">): Promise<User>;
 
   // Herb species operations
   getAllHerbSpecies(): Promise<HerbSpecies[]>;
@@ -48,15 +48,24 @@ export interface IStorage {
 
   // Collection operations
   createCollectionEvent(event: InsertCollectionEvent): Promise<CollectionEvent>;
-  updateCollectionEvent(id: string, updates: Partial<InsertCollectionEvent>): Promise<CollectionEvent>;
-  getCollectionEventsByCollector(collectorId: string): Promise<CollectionEvent[]>;
-  getCollectionEventByBatchId(batchId: string): Promise<CollectionEvent | undefined>;
+  updateCollectionEvent(
+    id: string,
+    updates: Partial<InsertCollectionEvent>
+  ): Promise<CollectionEvent>;
+  getCollectionEventsByCollector(
+    collectorId: string
+  ): Promise<CollectionEvent[]>;
+  getCollectionEventByBatchId(
+    batchId: string
+  ): Promise<CollectionEvent | undefined>;
   getRecentCollectionEvents(limit?: number): Promise<CollectionEvent[]>;
 
   // Processing operations
   createProcessingEvent(event: InsertProcessingEvent): Promise<ProcessingEvent>;
   getProcessingEventsByBatch(batchId: string): Promise<ProcessingEvent[]>;
-  getProcessingEventsByProcessor(processorId: string): Promise<ProcessingEvent[]>;
+  getProcessingEventsByProcessor(
+    processorId: string
+  ): Promise<ProcessingEvent[]>;
 
   // Lab testing operations
   createLabTestEvent(event: InsertLabTestEvent): Promise<LabTestEvent>;
@@ -64,13 +73,23 @@ export interface IStorage {
   getLabTestEventsByTechnician(technicianId: string): Promise<LabTestEvent[]>;
 
   // Manufacturing operations
-  createManufacturingEvent(event: InsertManufacturingEvent): Promise<ManufacturingEvent>;
-  getManufacturingEventById(productBatchId: string): Promise<ManufacturingEvent | undefined>;
-  getManufacturingEventsByManufacturer(manufacturerId: string): Promise<ManufacturingEvent[]>;
+  createManufacturingEvent(
+    event: InsertManufacturingEvent
+  ): Promise<ManufacturingEvent>;
+  getManufacturingEventById(
+    productBatchId: string
+  ): Promise<ManufacturingEvent | undefined>;
+  getManufacturingEventsByManufacturer(
+    manufacturerId: string
+  ): Promise<ManufacturingEvent[]>;
 
   // Blockchain operations
-  createBlockchainTransaction(transaction: InsertBlockchainTransaction): Promise<BlockchainTransaction>;
-  getBlockchainTransactionByHash(hash: string): Promise<BlockchainTransaction | undefined>;
+  createBlockchainTransaction(
+    transaction: InsertBlockchainTransaction
+  ): Promise<BlockchainTransaction>;
+  getBlockchainTransactionByHash(
+    hash: string
+  ): Promise<BlockchainTransaction | undefined>;
   getLatestBlockchainTransaction(): Promise<BlockchainTransaction | undefined>;
 
   // QR Code operations
@@ -117,8 +136,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user;
+    try {
+      console.log(username, "username in storage (before query)");
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.username, username));
+      console.log(user, "user in storage (after query)");
+      return user;
+    } catch (err) {
+      console.error("DB error in getUserByUsername:", err);
+      throw err;
+    }
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
@@ -126,7 +155,9 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async createUser(userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User> {
+  async createUser(
+    userData: Omit<User, "id" | "createdAt" | "updatedAt">
+  ): Promise<User> {
     const [user] = await db
       .insert(users)
       .values({
@@ -140,26 +171,43 @@ export class DatabaseStorage implements IStorage {
 
   // Herb species operations
   async getAllHerbSpecies(): Promise<HerbSpecies[]> {
-    return await db.select().from(herbSpecies).where(eq(herbSpecies.isActive, true));
+    return await db
+      .select()
+      .from(herbSpecies)
+      .where(eq(herbSpecies.isActive, true));
   }
 
   async getHerbSpeciesById(id: string): Promise<HerbSpecies | undefined> {
-    const [species] = await db.select().from(herbSpecies).where(eq(herbSpecies.id, id));
+    const [species] = await db
+      .select()
+      .from(herbSpecies)
+      .where(eq(herbSpecies.id, id));
     return species;
   }
 
   async createHerbSpecies(species: InsertHerbSpecies): Promise<HerbSpecies> {
-    const [newSpecies] = await db.insert(herbSpecies).values(species).returning();
+    const [newSpecies] = await db
+      .insert(herbSpecies)
+      .values(species)
+      .returning();
     return newSpecies;
   }
 
   // Collection operations
-  async createCollectionEvent(event: InsertCollectionEvent): Promise<CollectionEvent> {
-    const [newEvent] = await db.insert(collectionEvents).values(event).returning();
+  async createCollectionEvent(
+    event: InsertCollectionEvent
+  ): Promise<CollectionEvent> {
+    const [newEvent] = await db
+      .insert(collectionEvents)
+      .values(event)
+      .returning();
     return newEvent;
   }
 
-  async updateCollectionEvent(id: string, updates: Partial<InsertCollectionEvent>): Promise<CollectionEvent> {
+  async updateCollectionEvent(
+    id: string,
+    updates: Partial<InsertCollectionEvent>
+  ): Promise<CollectionEvent> {
     const [updatedEvent] = await db
       .update(collectionEvents)
       .set(updates)
@@ -168,7 +216,9 @@ export class DatabaseStorage implements IStorage {
     return updatedEvent;
   }
 
-  async getCollectionEventsByCollector(collectorId: string): Promise<CollectionEvent[]> {
+  async getCollectionEventsByCollector(
+    collectorId: string
+  ): Promise<CollectionEvent[]> {
     return await db
       .select()
       .from(collectionEvents)
@@ -176,7 +226,9 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(collectionEvents.timestamp));
   }
 
-  async getCollectionEventByBatchId(batchId: string): Promise<CollectionEvent | undefined> {
+  async getCollectionEventByBatchId(
+    batchId: string
+  ): Promise<CollectionEvent | undefined> {
     const [event] = await db
       .select()
       .from(collectionEvents)
@@ -193,12 +245,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Processing operations
-  async createProcessingEvent(event: InsertProcessingEvent): Promise<ProcessingEvent> {
-    const [newEvent] = await db.insert(processingEvents).values(event).returning();
+  async createProcessingEvent(
+    event: InsertProcessingEvent
+  ): Promise<ProcessingEvent> {
+    const [newEvent] = await db
+      .insert(processingEvents)
+      .values(event)
+      .returning();
     return newEvent;
   }
 
-  async getProcessingEventsByBatch(batchId: string): Promise<ProcessingEvent[]> {
+  async getProcessingEventsByBatch(
+    batchId: string
+  ): Promise<ProcessingEvent[]> {
     return await db
       .select()
       .from(processingEvents)
@@ -206,7 +265,9 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(processingEvents.timestamp));
   }
 
-  async getProcessingEventsByProcessor(processorId: string): Promise<ProcessingEvent[]> {
+  async getProcessingEventsByProcessor(
+    processorId: string
+  ): Promise<ProcessingEvent[]> {
     return await db
       .select()
       .from(processingEvents)
@@ -228,7 +289,9 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(labTestEvents.timestamp));
   }
 
-  async getLabTestEventsByTechnician(technicianId: string): Promise<LabTestEvent[]> {
+  async getLabTestEventsByTechnician(
+    technicianId: string
+  ): Promise<LabTestEvent[]> {
     return await db
       .select()
       .from(labTestEvents)
@@ -237,12 +300,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Manufacturing operations
-  async createManufacturingEvent(event: InsertManufacturingEvent): Promise<ManufacturingEvent> {
-    const [newEvent] = await db.insert(manufacturingEvents).values(event).returning();
+  async createManufacturingEvent(
+    event: InsertManufacturingEvent
+  ): Promise<ManufacturingEvent> {
+    const [newEvent] = await db
+      .insert(manufacturingEvents)
+      .values(event)
+      .returning();
     return newEvent;
   }
 
-  async getManufacturingEventById(productBatchId: string): Promise<ManufacturingEvent | undefined> {
+  async getManufacturingEventById(
+    productBatchId: string
+  ): Promise<ManufacturingEvent | undefined> {
     const [event] = await db
       .select()
       .from(manufacturingEvents)
@@ -250,7 +320,9 @@ export class DatabaseStorage implements IStorage {
     return event;
   }
 
-  async getManufacturingEventsByManufacturer(manufacturerId: string): Promise<ManufacturingEvent[]> {
+  async getManufacturingEventsByManufacturer(
+    manufacturerId: string
+  ): Promise<ManufacturingEvent[]> {
     return await db
       .select()
       .from(manufacturingEvents)
@@ -259,12 +331,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Blockchain operations
-  async createBlockchainTransaction(transaction: InsertBlockchainTransaction): Promise<BlockchainTransaction> {
-    const [newTransaction] = await db.insert(blockchainTransactions).values(transaction).returning();
+  async createBlockchainTransaction(
+    transaction: InsertBlockchainTransaction
+  ): Promise<BlockchainTransaction> {
+    const [newTransaction] = await db
+      .insert(blockchainTransactions)
+      .values(transaction)
+      .returning();
     return newTransaction;
   }
 
-  async getBlockchainTransactionByHash(hash: string): Promise<BlockchainTransaction | undefined> {
+  async getBlockchainTransactionByHash(
+    hash: string
+  ): Promise<BlockchainTransaction | undefined> {
     const [transaction] = await db
       .select()
       .from(blockchainTransactions)
@@ -272,7 +351,9 @@ export class DatabaseStorage implements IStorage {
     return transaction;
   }
 
-  async getLatestBlockchainTransaction(): Promise<BlockchainTransaction | undefined> {
+  async getLatestBlockchainTransaction(): Promise<
+    BlockchainTransaction | undefined
+  > {
     const [transaction] = await db
       .select()
       .from(blockchainTransactions)
@@ -317,18 +398,24 @@ export class DatabaseStorage implements IStorage {
     if (!qrData) return null;
 
     // Get collection event
-    const collectionEvent = await this.getCollectionEventByBatchId(qrData.batchId);
-    
+    const collectionEvent = await this.getCollectionEventByBatchId(
+      qrData.batchId
+    );
+
     // Get processing events
-    const processingEvents = await this.getProcessingEventsByBatch(qrData.batchId);
-    
+    const processingEvents = await this.getProcessingEventsByBatch(
+      qrData.batchId
+    );
+
     // Get lab test events
     const labTestEvents = await this.getLabTestEventsByBatch(qrData.batchId);
-    
+
     // Get manufacturing event if product batch
     let manufacturingEvent = null;
     if (qrData.productBatchId) {
-      manufacturingEvent = await this.getManufacturingEventById(qrData.productBatchId);
+      manufacturingEvent = await this.getManufacturingEventById(
+        qrData.productBatchId
+      );
     }
 
     // Get herb species information
@@ -348,12 +435,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Notification operations
-  async createNotification(notification: InsertNotification): Promise<Notification> {
-    const [newNotification] = await db.insert(notifications).values(notification).returning();
+  async createNotification(
+    notification: InsertNotification
+  ): Promise<Notification> {
+    const [newNotification] = await db
+      .insert(notifications)
+      .values(notification)
+      .returning();
     return newNotification;
   }
 
-  async getUserNotifications(userId: string, limit = 20): Promise<Notification[]> {
+  async getUserNotifications(
+    userId: string,
+    limit = 20
+  ): Promise<Notification[]> {
     return await db
       .select()
       .from(notifications)
@@ -366,22 +461,34 @@ export class DatabaseStorage implements IStorage {
     const [count] = await db
       .select({ count: sql<number>`count(*)` })
       .from(notifications)
-      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+      .where(
+        and(eq(notifications.userId, userId), eq(notifications.isRead, false))
+      );
     return count.count;
   }
 
-  async markNotificationAsRead(notificationId: string, userId: string): Promise<void> {
+  async markNotificationAsRead(
+    notificationId: string,
+    userId: string
+  ): Promise<void> {
     await db
       .update(notifications)
       .set({ isRead: true })
-      .where(and(eq(notifications.id, notificationId), eq(notifications.userId, userId)));
+      .where(
+        and(
+          eq(notifications.id, notificationId),
+          eq(notifications.userId, userId)
+        )
+      );
   }
 
   async markAllNotificationsAsRead(userId: string): Promise<void> {
     await db
       .update(notifications)
       .set({ isRead: true })
-      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+      .where(
+        and(eq(notifications.userId, userId), eq(notifications.isRead, false))
+      );
   }
 
   // Analytics and reporting
@@ -391,9 +498,17 @@ export class DatabaseStorage implements IStorage {
       .from(collectionEvents);
 
     const [activeBatches] = await db
-      .select({ count: sql<number>`count(distinct ${collectionEvents.batchId})` })
+      .select({
+        count: sql<number>`count(distinct ${collectionEvents.batchId})`,
+      })
       .from(collectionEvents)
-      .leftJoin(manufacturingEvents, eq(collectionEvents.batchId, sql`ANY(${manufacturingEvents.inputBatches})`))
+      .leftJoin(
+        manufacturingEvents,
+        eq(
+          collectionEvents.batchId,
+          sql`ANY(${manufacturingEvents.inputBatches})`
+        )
+      )
       .where(sql`${manufacturingEvents.id} IS NULL`);
 
     const [qrScansToday] = await db
@@ -412,9 +527,10 @@ export class DatabaseStorage implements IStorage {
       totalCollections: totalCollections.count,
       activeBatches: activeBatches.count,
       qrScansToday: qrScansToday.count,
-      complianceRate: complianceRate.total > 0 
-        ? ((complianceRate.compliant / complianceRate.total) * 100).toFixed(1)
-        : 0,
+      complianceRate:
+        complianceRate.total > 0
+          ? ((complianceRate.compliant / complianceRate.total) * 100).toFixed(1)
+          : 0,
     };
   }
 
@@ -448,20 +564,33 @@ export class DatabaseStorage implements IStorage {
         total: geoCompliance.total,
         valid: geoCompliance.valid,
         outOfBounds: geoCompliance.outOfBounds,
-        rate: geoCompliance.total > 0 
-          ? ((geoCompliance.valid / geoCompliance.total) * 100).toFixed(1)
-          : 0,
+        rate:
+          geoCompliance.total > 0
+            ? ((geoCompliance.valid / geoCompliance.total) * 100).toFixed(1)
+            : 0,
       },
       qualityDistribution: {
-        gradeA: qualityDistribution.total > 0 
-          ? ((qualityDistribution.gradeA / qualityDistribution.total) * 100).toFixed(0)
-          : 0,
-        gradeB: qualityDistribution.total > 0 
-          ? ((qualityDistribution.gradeB / qualityDistribution.total) * 100).toFixed(0)
-          : 0,
-        gradeC: qualityDistribution.total > 0 
-          ? ((qualityDistribution.gradeC / qualityDistribution.total) * 100).toFixed(0)
-          : 0,
+        gradeA:
+          qualityDistribution.total > 0
+            ? (
+                (qualityDistribution.gradeA / qualityDistribution.total) *
+                100
+              ).toFixed(0)
+            : 0,
+        gradeB:
+          qualityDistribution.total > 0
+            ? (
+                (qualityDistribution.gradeB / qualityDistribution.total) *
+                100
+              ).toFixed(0)
+            : 0,
+        gradeC:
+          qualityDistribution.total > 0
+            ? (
+                (qualityDistribution.gradeC / qualityDistribution.total) *
+                100
+              ).toFixed(0)
+            : 0,
       },
       blockchain: {
         totalTransactions: blockchainMetrics.totalTransactions,
